@@ -858,6 +858,38 @@
     return playlists.find(function(p){ return p.id === currentFolderId; }) || null;
   }
 
+  // ---- chosung (초성) search helpers ----
+  var CHOSUNG_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  function getChosung(str){
+    var result = "";
+    var s = String(str || "");
+    for(var i = 0; i < s.length; i++){
+      var code = s.charCodeAt(i);
+      if(code >= 0xAC00 && code <= 0xD7A3){
+        result += CHOSUNG_LIST[Math.floor((code - 0xAC00) / 588)];
+      } else {
+        result += s[i];
+      }
+    }
+    return result;
+  }
+  function isChosungQuery(q){
+    return /^[ㄱ-ㅎ\s]+$/.test(q) && /[ㄱ-ㅎ]/.test(q);
+  }
+  function matchesQuery(s, q){
+    if(!q) return true;
+    var title = (s.title || "").toLowerCase();
+    var artist = (s.artist || "").toLowerCase();
+    if(title.indexOf(q) > -1 || artist.indexOf(q) > -1) return true;
+    if(isChosungQuery(q)){
+      var qCho = q.replace(/\s+/g, "");
+      var titleCho = getChosung(s.title).replace(/\s+/g, "");
+      var artistCho = getChosung(s.artist).replace(/\s+/g, "");
+      if(titleCho.indexOf(qCho) > -1 || artistCho.indexOf(qCho) > -1) return true;
+    }
+    return false;
+  }
+
   function filteredSongs(){
     var q = currentQuery.trim().toLowerCase();
     var base;
@@ -872,10 +904,7 @@
         return currentFilter === "all" || s.genre === currentFilter;
       });
     }
-    return base.filter(function(s){
-      if(q && !((s.title||"").toLowerCase().indexOf(q) > -1 || (s.artist||"").toLowerCase().indexOf(q) > -1)) return false;
-      return true;
-    });
+    return base.filter(function(s){ return matchesQuery(s, q); });
   }
 
   function updateCounts(){
@@ -938,7 +967,7 @@
     playlists.forEach(function(p){ p.songIds.forEach(function(id){ idSet[id] = true; }); });
     var matches = songs.filter(function(s){
       if(!idSet[s.id]) return false;
-      return (s.title||"").toLowerCase().indexOf(q) > -1 || (s.artist||"").toLowerCase().indexOf(q) > -1;
+      return matchesQuery(s, q);
     });
     header.hidden = false;
     header.innerHTML = '<h2>검색 결과</h2><p>내 목록에서 '+matches.length+'곡 찾음</p>';
