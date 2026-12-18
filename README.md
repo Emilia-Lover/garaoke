@@ -43,7 +43,7 @@ git push -u origin main
    |---|---|
    | `SUPABASE_URL` | 1단계에서 복사한 Project URL |
    | `SUPABASE_SERVICE_KEY` | 1단계에서 복사한 service_role 키 |
-   | `EDIT_PASSWORD` | 직접 정한 비밀번호 |
+   | `EDIT_PASSWORD` | 직접 정한 비밀번호 (이 README나 코드에 적지 말고 Vercel에만 저장하세요) |
 4. **Deploy** 클릭
 5. 배포가 끝나면 `https://songbook-shared-아무개.vercel.app` 같은 주소가 생겨요. 이 주소를 아무에게나 공유하면 다 같이 볼 수 있어요.
 
